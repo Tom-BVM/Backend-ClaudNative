@@ -1,0 +1,10 @@
+services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: rabbitmq-atlas
+    ports:
+      - "5672:5672"   # Puerto para que Spring Boot se conecte
+      - "15672:15672" # Puerto para la consola web de administración
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
