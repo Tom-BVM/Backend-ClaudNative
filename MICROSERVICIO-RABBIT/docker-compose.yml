@@ -1,10 +1,44 @@
 services:
-  rabbitmq:
+  rabbitmq-1:
     image: rabbitmq:4-management
-    container_name: rabbitmq-atlas
-    ports:
-      - "5672:5672"   # Puerto para que Spring Boot se conecte
-      - "15672:15672" # Puerto para la consola web de administración
+    container_name: rabbitmq-atlas-1
+    hostname: rabbitmq-1
     environment:
       RABBITMQ_DEFAULT_USER: guest
       RABBITMQ_DEFAULT_PASS: guest
+      RABBITMQ_ERLANG_COOKIE: "ATLAS_SECRET_CLUSTER_COOKIE_2026"
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - atlas-rabbit-net
+
+  rabbitmq-2:
+    image: rabbitmq:4-management
+    container_name: rabbitmq-atlas-2
+    hostname: rabbitmq-2
+    depends_on:
+      - rabbitmq-1
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+      RABBITMQ_ERLANG_COOKIE: "ATLAS_SECRET_CLUSTER_COOKIE_2026"
+    ports:
+      - "5673:5672"
+      - "15673:15672"
+    entrypoint: >
+      bash -c "
+      rabbitmq-server -detached &&
+      sleep 10 &&
+      rabbitmqctl stop_app &&
+      rabbitmqctl reset &&
+      rabbitmqctl join_cluster rabbit@rabbitmq-1 &&
+      rabbitmqctl start_app &&
+      tail -f /dev/null
+      "
+    networks:
+      - atlas-rabbit-net
+
+networks:
+  atlas-rabbit-net:
+    driver: bridge
